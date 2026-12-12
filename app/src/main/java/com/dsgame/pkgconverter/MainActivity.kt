@@ -36,7 +36,7 @@ class MainActivity : Activity() {
  private fun inspect(uri:Uri){try{
   val name=contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use{if(it.moveToFirst())it.getString(0) else "file"}?:"file"
   val size=contentResolver.query(uri,arrayOf(OpenableColumns.SIZE),null,null,null)?.use{if(it.moveToFirst())it.getLong(0) else -1L}?:-1L
-  val h=contentResolver.openInputStream(uri)!!.use{it.readNBytes(4)}
+  val h=contentResolver.openInputStream(uri)!!.use{input->ByteArray(4).also{input.read(it)}}
   val ps3=h.contentEquals(byteArrayOf(0x7f,0x50,0x4b,0x47))
   val zip=h.size==4&&h[0]==0x50.toByte()&&h[1]==0x4b.toByte()&&(h[2]==3.toByte()||h[2]==5.toByte()||h[2]==7.toByte())
   extract.isEnabled=zip
